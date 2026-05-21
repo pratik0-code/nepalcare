@@ -1,0 +1,73 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id           String   @id // This will be the NPC (e.g. NPC-XXXXXX)
+  firstName    String
+  lastName     String
+  dob          DateTime
+  gender       String?
+  bloodGroup   String?
+  phone        String?
+  address      String?
+  province     String?
+  complaint    String?
+  billerName   String
+  referralDoctor String
+  registrationFee Float
+  registeredAt DateTime @default(now())
+  
+  hospitalId   String
+  hospital     Hospital @relation(fields: [hospitalId], references: [id])
+  
+  reports      Report[]
+}
+
+model Hospital {
+  id          String    @id @default(cuid())
+  code        String    @unique // e.g. BIR, TUTH
+  name        String
+  location    String
+  type        String
+  beds        Int
+  established Int
+  
+  patients    Patient[]
+  reports     Report[]
+  users       User[]
+}
+
+model Report {
+  id          String   @id @default(cuid()) // Report ID
+  type        String
+  date        DateTime @default(now())
+  doctor      String
+  diagnosis   String
+  treatment   String
+  followup    String?
+  
+  patientId   String
+  patient     Patient  @relation(fields: [patientId], references: [id])
+  
+  hospitalId  String
+  hospital    Hospital @relation(fields: [hospitalId], references: [id])
+}
+
+model User {
+  id         String   @id @default(cuid())
+  username   String   @unique
+  password   String
+  name       String
+  role       String
+  hospitalId String?
+  hospital   Hospital? @relation(fields: [hospitalId], references: [id])
+}
